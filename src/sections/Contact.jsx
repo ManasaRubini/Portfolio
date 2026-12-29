@@ -101,21 +101,43 @@ export default function Contact() {
     setFeedback('');
 
     try {
+      const isFormSubmit = endpoint.includes('formsubmit.co');
+      const payload = isFormSubmit
+        ? {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            subject: form.subject.trim(),
+            message: form.message.trim(),
+            _subject: `Portfolio Contact: ${form.subject.trim()}`,
+            _replyto: form.email.trim(),
+            _template: 'table',
+          }
+        : form;
+
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
-      if (!response.ok) {
-        throw new Error('Submission failed');
+      const data = await response.json().catch(() => ({}));
+      const formSubmitFailed =
+        isFormSubmit && (data.success === false || data.success === 'false');
+
+      if (!response.ok || formSubmitFailed) {
+        if (isFormSubmit && typeof data.message === 'string' && data.message.toLowerCase().includes('activat')) {
+          setSubmitState('error');
+          setFeedback(data.message);
+          return;
+        }
+        throw new Error(data.message || 'Submission failed');
       }
 
       setSubmitState('success');
-      setFeedback('Your message has been sent successfully. Thank you for reaching out!');
+      setFeedback('Your message has been sent directly to my inbox. Thank you for reaching out!');
       setForm(initialForm);
     } catch {
       setSubmitState('error');
@@ -286,9 +308,7 @@ export default function Contact() {
               Send a Message
             </h3>
             <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              {personalInfo.contactFormEndpoint
-                ? 'Messages are delivered securely via the configured form endpoint.'
-                : 'Fill in your message below to validate and compose an email directly (configurable Formspree endpoint supported via .env).'}
+              Send a message directly to my inbox — I&apos;ll get back to you as soon as possible.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
@@ -410,7 +430,7 @@ export default function Contact() {
               {submitState === 'error' && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-2xl border border-rose-600/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
+                  className="flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-500/12 px-4 py-3 text-sm text-[var(--text-primary)]"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{feedback}</span>

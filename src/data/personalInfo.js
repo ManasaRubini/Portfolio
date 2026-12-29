@@ -28,9 +28,11 @@ export const personalInfo = {
   resumeUrl: '/resume/Manasa_Rubini_Resume.pdf',
   resumeFileName: 'Manasa_Rubini_GMK_Resume.pdf',
 
-  // Optional real form submission endpoint (e.g. https://formspree.io/f/yourFormId)
-  // Can also be set via VITE_FORMSPREE_ENDPOINT in a .env file
-  contactFormEndpoint: import.meta.env.VITE_FORMSPREE_ENDPOINT || '',
+  // Direct form-to-email endpoint (defaults to FormSubmit.co delivering directly to your inbox;
+  // override with VITE_FORMSPREE_ENDPOINT in Vercel/Netlify env vars if using Formspree instead)
+  contactFormEndpoint:
+    import.meta.env.VITE_FORMSPREE_ENDPOINT ||
+    'https://formsubmit.co/ajax/manasarubini06@gmail.com',
 
   heroBadge: {
     label: '1st Place | DevFusion 3.0 | IIT Bombay',
