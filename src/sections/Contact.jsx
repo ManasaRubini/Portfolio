@@ -80,6 +80,18 @@ export default function Contact() {
     }
   };
 
+  const buildEmailLinks = (values) => {
+    const subjectText = values.subject.trim() || 'Portfolio Inquiry';
+    const bodyText = `Hi Manasa,\n\n${values.message.trim()}\n\nBest regards,\n${values.name.trim()}\nEmail: ${values.email.trim()}`;
+    const mailto = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
+      subjectText
+    )}&body=${encodeURIComponent(bodyText)}`;
+    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      personalInfo.email
+    )}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+    return { mailto, gmail };
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validateForm(form);
@@ -90,10 +102,12 @@ export default function Contact() {
 
     const endpoint = personalInfo.contactFormEndpoint?.trim();
     if (!endpoint) {
-      setSubmitState('unconfigured');
+      const { mailto } = buildEmailLinks(form);
+      setSubmitState('mailto-ready');
       setFeedback(
-        'Direct form submission is not yet connected to a backend service. Use the button below to open this message directly in your email client.'
+        `Opening your email app addressed to ${personalInfo.email}. If it didn't open automatically, use Gmail in browser or copy the email address below.`
       );
+      window.location.href = mailto;
       return;
     }
 
@@ -101,43 +115,21 @@ export default function Contact() {
     setFeedback('');
 
     try {
-      const isFormSubmit = endpoint.includes('formsubmit.co');
-      const payload = isFormSubmit
-        ? {
-            name: form.name.trim(),
-            email: form.email.trim(),
-            subject: form.subject.trim(),
-            message: form.message.trim(),
-            _subject: `Portfolio Contact: ${form.subject.trim()}`,
-            _replyto: form.email.trim(),
-            _template: 'table',
-          }
-        : form;
-
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(form),
       });
 
-      const data = await response.json().catch(() => ({}));
-      const formSubmitFailed =
-        isFormSubmit && (data.success === false || data.success === 'false');
-
-      if (!response.ok || formSubmitFailed) {
-        if (isFormSubmit && typeof data.message === 'string' && data.message.toLowerCase().includes('activat')) {
-          setSubmitState('error');
-          setFeedback(data.message);
-          return;
-        }
-        throw new Error(data.message || 'Submission failed');
+      if (!response.ok) {
+        throw new Error('Submission failed');
       }
 
       setSubmitState('success');
-      setFeedback('Your message has been sent directly to my inbox. Thank you for reaching out!');
+      setFeedback('Your message has been sent successfully. Thank you for reaching out!');
       setForm(initialForm);
     } catch {
       setSubmitState('error');
@@ -149,13 +141,7 @@ export default function Contact() {
     }
   };
 
-  const mailtoComposeHref = `mailto:${personalInfo.email}?subject=${encodeURIComponent(
-    form.subject || 'Portfolio Inquiry'
-  )}&body=${encodeURIComponent(
-    `Hi Manasa,\n\n${form.message}\n\nBest regards,\n${form.name}${
-      form.email ? `\n(${form.email})` : ''
-    }`
-  )}`;
+  const { mailto: mailtoComposeHref, gmail: gmailComposeHref } = buildEmailLinks(form);
 
   return (
     <section
@@ -308,7 +294,7 @@ export default function Contact() {
               Send a Message
             </h3>
             <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              Send a message directly to my inbox — I&apos;ll get back to you as soon as possible.
+              Write your message below and click Send Message to open it pre-filled directly to {personalInfo.email}.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
@@ -437,24 +423,36 @@ export default function Contact() {
                 </div>
               )}
 
-              {submitState === 'unconfigured' && (
+              {submitState === 'mailto-ready' && (
                 <div
                   role="status"
+                  aria-live="polite"
                   className="space-y-3 rounded-2xl border border-[var(--border-accent)] bg-[var(--accent-glow)] px-4 py-3.5 text-sm text-[var(--text-primary)]"
                 >
                   <div className="flex items-start gap-2.5">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-secondary)]" aria-hidden="true" />
                     <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                       {feedback}
                     </p>
                   </div>
-                  <a
-                    href={mailtoComposeHref}
-                    className="btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Open in Email App</span>
-                  </a>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={gmailComposeHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open in Gmail</span>
+                    </a>
+                    <a
+                      href={mailtoComposeHref}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-accent)]"
+                    >
+                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open Default Mail App</span>
+                    </a>
+                  </div>
                 </div>
               )}
 
