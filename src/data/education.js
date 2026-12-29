@@ -1,0 +1,32 @@
+export const educationList = [
+  {
+    id: 'btech-aids',
+    degree: 'B.Tech in Artificial Intelligence & Data Science',
+    stream: null,
+    institution: 'Karpagam College of Engineering, Coimbatore',
+    period: '2024 – Pursuing',
+    scoreLabel: 'CGPA',
+    score: '8.9 / 10.0',
+    current: true,
+  },
+  {
+    id: 'hsc',
+    degree: 'Higher Secondary Certificate',
+    stream: 'Maths & Biology',
+    institution: 'SLB Higher Secondary School, Nagercoil',
+    period: '2021 – 2024',
+    scoreLabel: 'Percentage',
+    score: '91.8%',
+    current: false,
+  },
+  {
+    id: 'sslc',
+    degree: 'SSLC',
+    stream: null,
+    institution: 'Govt. Higher Secondary School, Kottaram',
+    period: '2020 – 2021',
+    scoreLabel: 'Percentage',
+    score: '91.8%',
+    current: false,
+  },
+];

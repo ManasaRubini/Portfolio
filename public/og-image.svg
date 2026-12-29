@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <radialGradient id="dawn" cx="88%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#FCDDDD" stop-opacity="0.48"/>
+      <stop offset="35%" stop-color="#DE9D9A" stop-opacity="0.28"/>
+      <stop offset="68%" stop-color="#977894" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#2A1F33" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#2A1F33"/>
+  <rect width="1200" height="630" fill="url(#dawn)"/>
+  <circle cx="1150" cy="315" r="460" stroke="#FCDDDD" stroke-opacity="0.5" stroke-width="3"/>
+  <text x="90" y="185" fill="#FCDDDD" font-family="Georgia, serif" font-size="22" letter-spacing="5">MR</text>
+  <text x="90" y="295" fill="#FDF6F7" font-family="Georgia, serif" font-size="88" font-weight="700">Manasa Rubini</text>
+  <text x="90" y="372" fill="#DE9D9A" font-family="Georgia, serif" font-size="48" letter-spacing="14">G M K</text>
+  <text x="90" y="452" fill="#D3BCCC" font-family="system-ui, sans-serif" font-size="25">AI &amp; Data Science Undergraduate  •  Building Intelligent Solutions</text>
+  <text x="90" y="542" fill="#FCDDDD" font-family="system-ui, sans-serif" font-size="20">1st Place — DevFusion 3.0, IIT Bombay</text>
+</svg>
